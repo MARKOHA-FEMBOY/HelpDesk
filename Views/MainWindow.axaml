@@ -1,0 +1,14 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="HelpDesk.Views.MainWindow" Title="HelpDesk — Главное окно" Width="850" Height="520" WindowStartupLocation="CenterScreen">
+  <Grid Margin="24" RowDefinitions="Auto,Auto,*,Auto">
+    <TextBlock Text="HelpDesk — Заявки технической поддержки" FontSize="24" FontWeight="Bold"/>
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="10" Margin="0,20,0,20">
+      <Button Content="Добавить заявку" Click="Create_Click"/>
+      <Button Content="Редактировать заявку" Click="Edit_Click"/>
+    </StackPanel>
+    <Border Grid.Row="2" BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="20">
+      <TextBlock Text="Здесь будет список заявок"/>
+    </Border>
+    <Button Grid.Row="3" Content="Выход" Click="Logout_Click" Margin="0,15,0,0"/>
+  </Grid>
+</Window>

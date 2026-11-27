@@ -1,0 +1,3 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="HelpDesk.Views.TicketCreateWindow" Title="Создание заявки" Width="420" Height="240" WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="24" Spacing="12"><TextBlock Text="Создание заявки" FontSize="22"/><TextBlock Text="Каркас окна"/><Button Content="Закрыть" Click="Close_Click"/></StackPanel>
+</Window>
