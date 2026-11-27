@@ -1,14 +1,35 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="HelpDesk.Views.MainWindow" Title="HelpDesk — Главное окно" Width="850" Height="520" WindowStartupLocation="CenterScreen">
-  <Grid Margin="24" RowDefinitions="Auto,Auto,*,Auto">
-    <TextBlock Text="HelpDesk — Заявки технической поддержки" FontSize="24" FontWeight="Bold"/>
-    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="10" Margin="0,20,0,20">
-      <Button Content="Добавить заявку" Click="Create_Click"/>
-      <Button Content="Редактировать заявку" Click="Edit_Click"/>
-    </StackPanel>
-    <Border Grid.Row="2" BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="20">
-      <TextBlock Text="Здесь будет список заявок"/>
-    </Border>
-    <Button Grid.Row="3" Content="Выход" Click="Logout_Click" Margin="0,15,0,0"/>
+ x:Class="HelpDesk.Views.MainWindow" x:CompileBindings="False" Title="HelpDesk — Главное окно" Width="1050" Height="640" MinWidth="780" MinHeight="440" WindowStartupLocation="CenterScreen">
+ <Grid Margin="22" RowDefinitions="Auto,Auto,Auto,*,Auto">
+  <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+   <StackPanel Spacing="4"><TextBlock Text="HelpDesk" FontSize="28" FontWeight="Bold"/><TextBlock Text="Система обработки заявок"/></StackPanel>
+   <TextBlock Grid.Column="1" Text="Пользователь: admin" VerticalAlignment="Center"/>
   </Grid>
+  <Grid Grid.Row="1" ColumnDefinitions="*,170,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,12">
+   <TextBox x:Name="SearchTextBox" PlaceholderText="Поиск по описанию категории или статусу"/>
+   <ComboBox Grid.Column="1" x:Name="StatusComboBox" HorizontalAlignment="Stretch" SelectionChanged="Filter_Changed"/>
+   <Button Grid.Column="2" Classes="action" x:Name="SearchButton" Content="Найти" Click="Search_Click"/>
+   <Button Grid.Column="3" Classes="action" x:Name="ResetFilterButton" Content="Сбросить" Click="Reset_Click"/>
+  </Grid>
+  <WrapPanel Grid.Row="2" Margin="0,0,0,12">
+   <Button Classes="action" Content="Добавить заявку" Click="Create_Click" Margin="0,0,8,4"/>
+   <Button Classes="action" Content="Редактировать" Click="Edit_Click" Margin="0,0,8,4"/>
+   <Button Classes="action" Content="Удалить" Click="Delete_Click" Margin="0,0,8,4"/>
+   <Button Classes="action" Content="Обновить" Click="Search_Click" ToolTip.Tip="Обновить список заявок" Margin="0,0,8,4"/>
+  </WrapPanel>
+  <DataGrid Grid.Row="3" x:Name="TicketsDataGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" GridLinesVisibility="Horizontal" CanUserResizeColumns="True" CanUserSortColumns="True">
+   <DataGrid.Columns>
+    <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="50"/>
+    <DataGridTextColumn Header="Категория" Binding="{Binding Category}" Width="160"/>
+    <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="*"/>
+    <DataGridTextColumn Header="Приоритет" Binding="{Binding Priority}" Width="105"/>
+    <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="110"/>
+    <DataGridTextColumn Header="Дата" Binding="{Binding CreatedAt, StringFormat='{}{0:dd.MM.yyyy}'}" Width="105"/>
+   </DataGrid.Columns>
+  </DataGrid>
+  <Grid Grid.Row="4" ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+   <TextBlock x:Name="CountText" VerticalAlignment="Center"/>
+   <Button Grid.Column="1" Classes="action" Content="Выйти" Click="Logout_Click"/>
+  </Grid>
+ </Grid>
 </Window>

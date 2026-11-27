@@ -1,3 +1,15 @@
-<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="HelpDesk.Views.TicketEditWindow" Title="Редактирование заявки" Width="420" Height="240" WindowStartupLocation="CenterOwner">
-  <StackPanel Margin="24" Spacing="12"><TextBlock Text="Редактирование заявки" FontSize="22"/><TextBlock Text="Каркас окна"/><Button Content="Закрыть" Click="Close_Click"/></StackPanel>
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="HelpDesk.Views.TicketEditWindow" Title="Редактирование заявки" Width="500" SizeToContent="Height" CanResize="False" WindowStartupLocation="CenterOwner">
+ <StackPanel Margin="24" Spacing="9">
+  <TextBlock Text="Редактирование заявки" FontSize="22" FontWeight="Bold"/>
+  <TextBlock x:Name="TicketNumber"/>
+  <TextBlock Text="Категория"/><ComboBox x:Name="CategoryComboBox" HorizontalAlignment="Stretch"/>
+  <TextBlock Text="Описание"/><TextBox x:Name="DescriptionTextBox" PlaceholderText="Опишите проблему" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="85"/>
+  <TextBlock Text="Приоритет"/><ComboBox x:Name="PriorityComboBox" HorizontalAlignment="Stretch"/>
+  <TextBlock Text="Статус"/><ComboBox x:Name="StatusComboBox" HorizontalAlignment="Stretch"/>
+  <TextBlock x:Name="ErrorText" Foreground="Red" TextWrapping="Wrap"/>
+  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+   <Button Classes="action" x:Name="SaveButton" Content="Сохранить изменения" Click="Save_Click"/>
+   <Button Classes="action" x:Name="CancelButton" Content="Отмена" Click="Cancel_Click"/>
+  </StackPanel>
+ </StackPanel>
 </Window>
