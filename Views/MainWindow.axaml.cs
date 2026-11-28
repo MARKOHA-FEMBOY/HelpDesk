@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Interactivity;
 using HelpDesk.Models;
+using HelpDesk.Helpers;
 using HelpDesk.Data;
 using Microsoft.Data.SqlClient;
 namespace HelpDesk.Views;
@@ -18,7 +19,15 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         LoadData();
+        ShowCurrentUser();
+        ApplyRolePermissions();
     }
+    private void ShowCurrentUser()
+    {
+        var user = UserSession.CurrentUser;
+        CurrentUserTextBlock.Text = user is null ? "Нет пользователя" : $"{user.FullName} | {user.RoleName}";
+    }
+    private void ApplyRolePermissions() => DeleteButton.IsEnabled = UserSession.IsAdmin;
     private void LoadData()
     {
         ready = false;
@@ -76,12 +85,14 @@ public partial class MainWindow : Window
     }
     private async void Delete_Click(object? sender, RoutedEventArgs e)
     {
+        if (!UserSession.IsAdmin) { await Dialogs.Message(this, "Доступ", "Удаление доступно только администратору"); return; }
         if (TicketsDataGrid.SelectedItem is not Ticket t) { await Dialogs.Message(this, "Удаление", "Выберите заявку в таблице"); return; }
         await Dialogs.Message(this, "Удаление", "Удаление записей из SQL Server пока не реализовано");
     }
     private async void Logout_Click(object? sender, RoutedEventArgs e)
     {
         if (!await Dialogs.Confirm(this, "Выход", "Выйти из системы?")) return;
+        UserSession.Clear();
         var login = new LoginWindow();
         if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) desktop.MainWindow = login;
         login.Show(); Close();
