@@ -6,58 +6,78 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Interactivity;
 using HelpDesk.Models;
+using HelpDesk.Data;
+using Microsoft.Data.SqlClient;
 namespace HelpDesk.Views;
 public partial class MainWindow : Window
 {
-    private readonly List<Ticket> tickets = new()
-    {
-        new() { Id=1, Category="Сеть", Description="Нет доступа в интернет", Priority="Высокий", Status="Новая" },
-        new() { Id=2, Category="Программное обеспечение", Description="Не запускается Word", Priority="Средний", Status="В работе" },
-        new() { Id=3, Category="Периферия", Description="Не печатает принтер", Priority="Средний", Status="Выполнена" },
-        new() { Id=4, Category="Оборудование", Description="Не включается компьютер", Priority="Высокий", Status="Новая" },
-        new() { Id=5, Category="Учётная запись", Description="Не удаётся войти в систему", Priority="Низкий", Status="Отклонена" },
-        new() { Id=6, Category="Периферия", Description="Принтер заминает бумагу", Priority="Средний", Status="В работе" }
-    };
-    private int nextId = 7;
+    private List<Ticket> tickets = new();
     private bool ready;
+    private bool connected;
     public MainWindow()
     {
         InitializeComponent();
-        StatusComboBox.ItemsSource = new[] { "Все", "Новая", "В работе", "Выполнена", "Отклонена" };
-        StatusComboBox.SelectedIndex = 0;
-        ready = true;
-        RefreshTickets();
+        LoadData();
+    }
+    private void LoadData()
+    {
+        ready = false;
+        try
+        {
+            Database.TestConnection();
+            var statuses = TicketRepository.LoadStatuses();
+            var selected = StatusComboBox.SelectedItem as string ?? "Все";
+            tickets = TicketRepository.LoadTickets();
+            var names = new[] { "Все" }.Concat(statuses.Select(s => s.Name)).ToArray();
+            StatusComboBox.ItemsSource = names;
+            StatusComboBox.SelectedItem = names.Contains(selected) ? selected : "Все";
+            connected = true;
+        }
+        catch (Exception ex) when (ex is SqlException || ex is InvalidOperationException)
+        {
+            connected = false;
+            tickets = new List<Ticket>();
+            StatusComboBox.ItemsSource = new[] { "Все" };
+            StatusComboBox.SelectedIndex = 0;
+            TicketsDataGrid.ItemsSource = tickets;
+            CountText.Text = "Ошибка подключения к SQL Server: " + ex.Message;
+            Console.Error.WriteLine(CountText.Text);
+        }
+        finally { ready = true; }
+        if (connected) RefreshTickets();
     }
     private void RefreshTickets()
     {
-        if (!ready) return;
+        if (!ready || !connected) return;
         string query = (SearchTextBox.Text ?? "").Trim();
         string status = StatusComboBox.SelectedItem as string ?? "Все";
         var filtered = tickets.Where(t => (status == "Все" || t.Status == status) &&
             (t.Description.Contains(query, StringComparison.OrdinalIgnoreCase) || t.Category.Contains(query, StringComparison.OrdinalIgnoreCase) || t.Status.Contains(query, StringComparison.OrdinalIgnoreCase))).ToList();
         TicketsDataGrid.ItemsSource = filtered;
-        CountText.Text = $"Показано заявок: {filtered.Count} из {tickets.Count}";
+        CountText.Text = $"Показано заявок: {filtered.Count} из {tickets.Count} | SQL Server подключён";
     }
     private void Search_Click(object? sender, RoutedEventArgs e) => RefreshTickets();
+    private void Reload_Click(object? sender, RoutedEventArgs e) => LoadData();
     private void Filter_Changed(object? sender, SelectionChangedEventArgs e) => RefreshTickets();
     private void Reset_Click(object? sender, RoutedEventArgs e) { SearchTextBox.Text = ""; StatusComboBox.SelectedIndex = 0; RefreshTickets(); }
     private async void Create_Click(object? sender, RoutedEventArgs e)
     {
+        if (!connected) { await Dialogs.Message(this, "База данных", "Нет подключения к SQL Server"); return; }
         var ticket = await new TicketCreateWindow().ShowDialog<Ticket?>(this);
         if (ticket is null) return;
-        ticket.Id = nextId++; tickets.Add(ticket); Reset_Click(null, e);
+        await Dialogs.Message(this, "Учебный режим", "Поля проверены. Запись в SQL Server будет реализована в следующей работе.");
     }
     private async void Edit_Click(object? sender, RoutedEventArgs e)
     {
         if (TicketsDataGrid.SelectedItem is not Ticket t) { await Dialogs.Message(this, "Редактирование", "Выберите заявку в таблице"); return; }
         var edited = await new TicketEditWindow(t).ShowDialog<Ticket?>(this);
         if (edited is null) return;
-        tickets[tickets.IndexOf(t)] = edited; RefreshTickets();
+        await Dialogs.Message(this, "Учебный режим", "Поля проверены. Изменение данных SQL Server пока не выполняется.");
     }
     private async void Delete_Click(object? sender, RoutedEventArgs e)
     {
         if (TicketsDataGrid.SelectedItem is not Ticket t) { await Dialogs.Message(this, "Удаление", "Выберите заявку в таблице"); return; }
-        if (await Dialogs.Confirm(this, "Удаление", $"Удалить тестовую заявку №{t.Id}?")) { tickets.Remove(t); RefreshTickets(); }
+        await Dialogs.Message(this, "Удаление", "Удаление записей из SQL Server пока не реализовано");
     }
     private async void Logout_Click(object? sender, RoutedEventArgs e)
     {

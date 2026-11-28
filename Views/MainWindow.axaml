@@ -3,7 +3,7 @@
  <Grid Margin="22" RowDefinitions="Auto,Auto,Auto,*,Auto">
   <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,16">
    <StackPanel Spacing="4"><TextBlock Text="HelpDesk" FontSize="28" FontWeight="Bold"/><TextBlock Text="Система обработки заявок"/></StackPanel>
-   <TextBlock Grid.Column="1" Text="Пользователь: admin" VerticalAlignment="Center"/>
+   <TextBlock Grid.Column="1" x:Name="CurrentUserTextBlock" Text="Пользователь: admin" VerticalAlignment="Center"/>
   </Grid>
   <Grid Grid.Row="1" ColumnDefinitions="*,170,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,12">
    <TextBox x:Name="SearchTextBox" PlaceholderText="Поиск по описанию категории или статусу"/>
@@ -14,21 +14,21 @@
   <WrapPanel Grid.Row="2" Margin="0,0,0,12">
    <Button Classes="action" Content="Добавить заявку" Click="Create_Click" Margin="0,0,8,4"/>
    <Button Classes="action" Content="Редактировать" Click="Edit_Click" Margin="0,0,8,4"/>
-   <Button Classes="action" Content="Удалить" Click="Delete_Click" Margin="0,0,8,4"/>
-   <Button Classes="action" Content="Обновить" Click="Search_Click" ToolTip.Tip="Обновить список заявок" Margin="0,0,8,4"/>
+   <Button Classes="action" x:Name="DeleteButton" Content="Удалить" Click="Delete_Click" Margin="0,0,8,4"/>
+   <Button Classes="action" Content="Обновить" Click="Reload_Click" ToolTip.Tip="Обновить список заявок" Margin="0,0,8,4"/>
   </WrapPanel>
   <DataGrid Grid.Row="3" x:Name="TicketsDataGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" GridLinesVisibility="Horizontal" CanUserResizeColumns="True" CanUserSortColumns="True">
    <DataGrid.Columns>
-    <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="50"/>
-    <DataGridTextColumn Header="Категория" Binding="{Binding Category}" Width="160"/>
+    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+    <DataGridTextColumn Header="Категория" Binding="{Binding Category}" Width="230"/>
     <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="*"/>
-    <DataGridTextColumn Header="Приоритет" Binding="{Binding Priority}" Width="105"/>
+    <DataGridTextColumn Header="Приоритет" Binding="{Binding Priority}" Width="120"/>
     <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="110"/>
-    <DataGridTextColumn Header="Дата" Binding="{Binding CreatedAt, StringFormat='{}{0:dd.MM.yyyy}'}" Width="105"/>
+    <DataGridTextColumn Header="Дата" Binding="{Binding CreatedAt, StringFormat='{}{0:dd.MM.yyyy}'}" Width="120"/>
    </DataGrid.Columns>
   </DataGrid>
   <Grid Grid.Row="4" ColumnDefinitions="*,Auto" Margin="0,12,0,0">
-   <TextBlock x:Name="CountText" VerticalAlignment="Center"/>
+   <TextBlock x:Name="CountText" TextWrapping="Wrap" VerticalAlignment="Center"/>
    <Button Grid.Column="1" Classes="action" Content="Выйти" Click="Logout_Click"/>
   </Grid>
  </Grid>
